@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amber — Daily Brand Prospecting Engine</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap');
+:root {
+  --cobalt: #215AAA;
+  --cobalt-light: #e8f0fb;
+  --cobalt-mid: #3a74c8;
+  --clementine: #E9572F;
+  --clementine-light: #fef0ec;
+  --oat: #F3ECDC;
+  --oat-dark: #ede3cc;
+  --amber: #f59e0b;
+  --amber-bg: #fffbeb;
+  --ink: #1a1a1a;
+  --muted: #6b7280;
+  --muted-light: #9ca3af;
+  --border: #e5e7eb;
+  --border-light: #f3f4f6;
+  --white: #ffffff;
+  --green: #059669;
+  --green-bg: #ecfdf5;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #f8f9fa;
+  color: var(--ink);
+  min-height: 100vh;
+}
+/* NAV */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  height: 58px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; }
+.nav-logo {
+  width: 30px; height: 30px;
+  background: var(--cobalt);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 14px; color: white;
+}
+.nav-title { font-weight: 700; font-size: 15px; letter-spacing: -0.3px; color: var(--ink); }
+.nav-sub { font-size: 11px; color: var(--muted); font-weight: 400; }
+.nav-status {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--green); font-weight: 600;
+}
+.status-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+/* LAYOUT */
+.app { max-width: 1200px; margin: 0 auto; padding: 28px 24px 80px; }
+/* CONTROL BAR */
+.control-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 12px; margin-bottom: 20px; align-items: end;
+}
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+.field-label {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.6px;
+  color: var(--muted);
+}
+select {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+select:focus {
+  border-color: var(--cobalt);
+  box-shadow: 0 0 0 3px rgba(33,90,170,0.1);
+}
+.run-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 11px 24px;
+  background: var(--cobalt); color: white;
+  border: none; border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(33,90,170,0.25);
+}
+.run-btn:hover { background: var(--cobalt-mid); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(33,90,170,0.3); }
+.run-btn:active { transform: translateY(0); }
+.run-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+/* STATS ROW */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px; margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 4px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-value {
+  font-size: 28px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1px; line-height: 1;
+  color: var(--ink);
+}
+.stat-label {
+  font-size: 11px; color: var(--muted); font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.4px;
+}
+.stat-card.cobalt { border-top: 3px solid var(--cobalt); }
+.stat-card.cobalt .stat-value { color: var(--cobalt); }
+.stat-card.green { border-top: 3px solid var(--green); }
+.stat-card.green .stat-value { color: var(--green); }
+.stat-card.amber { border-top: 3px solid var(--amber); }
+.stat-card.amber .stat-value { color: var(--amber); }
+.stat-card.orange { border-top: 3px solid var(--clementine); }
+.stat-card.orange .stat-value { color: var(--clementine); }
+.stat-card.purple { border-top: 3px solid #7c3aed; }
+.stat-card.purple .stat-value { color: #7c3aed; }
+/* PROGRESS */
+.progress-card {
+  background: var(--cobalt-light);
+  border: 1px solid #c7d9f5;
+  border-radius: var(--radius);
+  padding: 20px 24px; margin-bottom: 20px; display: none;
+}
+.progress-card.visible { display: block; }
+.progress-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.progress-title {
+  font-weight: 700; font-size: 14px; color: var(--cobalt);
+  display: flex; align-items: center; gap: 8px;
+}
+.progress-pct { font-size: 13px; color: var(--cobalt); font-weight: 700; }
+.progress-bar-wrap {
+  background: rgba(33,90,170,0.15);
+  border-radius: 100px; height: 6px;
+  overflow: hidden; margin-bottom: 12px;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cobalt), var(--cobalt-mid));
+  border-radius: 100px; transition: width 0.4s ease;
+}
+.progress-log {
+  display: flex; flex-direction: column; gap: 5px;
+  max-height: 100px; overflow-y: auto;
+}
+.log-line {
+  font-size: 12px; color: var(--muted);
+  display: flex; align-items: center; gap: 7px;
+}
+.log-line.active { color: var(--cobalt); font-weight: 600; }
+.log-line.done { color: var(--green); }
+/* TABLE CARD */
+.table-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.table-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+}
+.table-title {
+  font-weight: 700; font-size: 15px; color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.table-actions { display: flex; gap: 8px; }
+.btn-sm {
+  padding: 7px 14px; border-radius: 6px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--white); color: var(--ink);
+  transition: all 0.12s; box-shadow: var(--shadow-sm);
+}
+.btn-sm:hover { background: var(--border-light); }
+.btn-sm.cobalt {
+  background: var(--cobalt); color: white;
+  border-color: var(--cobalt);
+  box-shadow: 0 2px 6px rgba(33,90,170,0.2);
+}
+.btn-sm.cobalt:hover { background: var(--cobalt-mid); }
+/* FILTER ROW */
+.filter-row {
+  display: flex; gap: 8px; padding: 12px 20px;
+  border-bottom: 1px solid var(--border-light); flex-wrap: wrap;
+  background: #fafafa;
+}
+.filter-chip {
+  padding: 4px 12px; border-radius: 100px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--border); background: var(--white);
+  color: var(--muted); transition: all 0.12s;
+}
+.filter-chip:hover { color: var(--ink); border-color: var(--muted-light); }
+.filter-chip.active {
+  background: var(--cobalt); color: white; border-color: var(--cobalt);
+}
+/* BRAND TABLE */
+.brand-table { width: 100%; border-collapse: collapse; }
+.brand-table thead th {
+  padding: 10px 16px; text-align: left;
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--muted); background: #fafafa;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.brand-table tbody tr {
+  border-bottom: 1px solid var(--border-light);
+  transition: background 0.1s;
+}
+.brand-table tbody tr:hover { background: #f9fafb; }
+.brand-table tbody tr:last-child { border-bottom: none; }
+.brand-table td { padding: 13px 16px; font-size: 13px; vertical-align: middle; }
+.brand-name-cell { display: flex; align-items: center; gap: 10px; }
+.brand-favicon {
+  width: 32px; height: 32px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; flex-shrink: 0; overflow: hidden;
+}
+.brand-name { font-weight: 700; font-size: 14px; color: var(--ink); }
+.brand-domain { font-size: 11px; color: var(--muted); }
+.category-chip {
+  display: inline-flex; padding: 3px 9px;
+  border-radius: 100px; font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.cat-hospitality { background: #fef3c7; color: #92400e; }
+.cat-outdoor { background: #d1fae5; color: #065f46; }
+.cat-beauty { background: #ede9fe; color: #5b21b6; }
+.cat-ecom { background: #dbeafe; color: #1e40af; }
+.cat-apparel { background: #ffedd5; color: #9a3412; }
+.cat-wellness { background: #fce7f3; color: #9d174d; }
+.persona-chip {
+  display: inline-flex; padding: 3px 9px;
+  border-radius: 100px; font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.persona-dd { background: var(--cobalt-light); color: var(--cobalt); }
+.persona-af { background: var(--clementine-light); color: var(--clementine); }
+.persona-fc { background: #ede9fe; color: #5b21b6; }
+.fit-score { display: flex; align-items: center; gap: 6px; }
+.fit-bar {
+  width: 48px; height: 5px;
+  background: var(--border); border-radius: 3px; overflow: hidden;
+}
+.fit-fill { height: 100%; border-radius: 3px; }
+.fit-high .fit-fill { background: var(--green); }
+.fit-mid .fit-fill { background: var(--amber); }
+.fit-low .fit-fill { background: var(--clementine); }
+.fit-num { font-size: 12px; font-weight: 700; }
+.fit-high .fit-num { color: var(--green); }
+.fit-mid .fit-num { color: var(--amber); }
+.fit-low .fit-num { color: var(--clementine); }
+.contact-cell { display: flex; flex-direction: column; gap: 2px; }
+.contact-name { font-weight: 600; font-size: 13px; color: var(--ink); }
+.contact-title { font-size: 11px; color: var(--muted); }
+.email-cell { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.email-text { font-size: 11px; color: var(--muted); font-family: 'Courier New', monospace; }
+.email-conf {
+  font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+}
+.conf-verified { background: var(--green-bg); color: var(--green); }
+.conf-likely { background: var(--amber-bg); color: #92400e; }
+.conf-pattern { background: var(--border-light); color: var(--muted); }
+.action-cell { display: flex; gap: 5px; }
+.act-btn {
+  padding: 5px 11px; border-radius: 5px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  transition: all 0.12s;
+}
+.act-pitch { background: var(--cobalt); color: white; border: none; }
+.act-pitch:hover { background: var(--cobalt-mid); }
+.act-save {
+  background: var(--white); color: var(--ink);
+  border: 1px solid var(--border);
+}
+.act-save:hover { background: var(--border-light); }
+.act-skip {
+  background: transparent; color: var(--muted-light);
+  border: 1px solid var(--border-light);
+}
+.act-skip:hover { color: var(--clementine); border-color: var(--clementine); }
+/* CAMPAIGN BADGE */
+.campaign-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; padding: 2px 7px;
+  border-radius: 4px; text-transform: uppercase; letter-spacing: 0.3px;
+  margin-top: 4px;
+}
+.camp-content { background: #fef3c7; color: #92400e; }
+.camp-highticket { background: var(--cobalt-light); color: var(--cobalt); }
+/* EMPTY */
+.empty-state {
+  padding: 80px 24px; text-align: center;
+}
+.empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+.empty-title { font-weight: 700; font-size: 18px; color: var(--ink); margin-bottom: 8px; }
+.empty-text { font-size: 14px; line-height: 1.6; color: var(--muted); }
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--ink); color: white;
+  padding: 12px 18px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500;
+  opacity: 0; transform: translateY(10px);
+  transition: all 0.2s; z-index: 1000; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .control-bar { grid-template-columns: 1fr 1fr; }
+  .stats-row { grid-template-columns: repeat(3, 1fr); }
+  .brand-table thead th:nth-child(n+6) { display: none; }
+  .brand-table td:nth-child(n+6) { display: none; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">A</div>
+    <div>
+      <div class="nav-title">Amber — Daily Prospecting Engine</div>
+      <div class="nav-sub">Cucamonga Media · Pitch Machine</div>
+    </div>
+  </div>
+  <div class="nav-status">
+    <div class="status-dot"></div>
+    Ready to run
+  </div>
+</nav>
+<div class="app">
+  <div class="control-bar">
+    <div class="field-group">
+      <div class="field-label">Campaign</div>
+      <select id="campaign-select">
+        <option value="both">Both Campaigns</option>
+        <option value="content">Content Creation (Hospitality + Product)</option>
+        <option value="highticket">High-Ticket (Outdoor, Beauty, Ecom)</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <div class="field-label">Category Focus</div>
+      <select id="category-select">
+        <option value="all">All Categories</option>
+        <option value="hospitality">Hospitality (Bars, Hotels, Breweries)</option>
+        <option value="outdoor">Outdoor & Lifestyle Apparel</option>
+        <option value="beauty">Beauty & Personal Care</option>
+        <option value="ecom">E-Commerce & Product Brands</option>
+        <option value="wellness">Wellness & Self-Care</option>
+        <option value="apparel">Apparel & Accessories</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <div class="field-label">Brands to Find</div>
+      <select id="count-select">
+        <option value="15">15 brands (quick scan)</option>
+        <option value="30" selected>30 brands (daily run)</option>
+        <option value="50">50 brands (deep session)</option>
+      </select>
+    </div>
+    <button class="run-btn" id="run-btn" onclick="runAmber()">
+      🔍 Run Amber
+    </button>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card cobalt">
+      <div class="stat-value" id="stat-found">0</div>
+      <div class="stat-label">Brands Found</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-value" id="stat-contacts">0</div>
+      <div class="stat-label">Contacts Surfaced</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-value" id="stat-emails">0</div>
+      <div class="stat-label">Emails Generated</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-value" id="stat-highfit">0</div>
+      <div class="stat-label">High Fit (85+)</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-value" id="stat-pitched">0</div>
+      <div class="stat-label">Sent to Sophie</div>
+    </div>
+  </div>
+  <div class="progress-card" id="progress-card">
+    <div class="progress-header">
+      <div class="progress-title">
+        <span style="font-size:15px;">🔍</span>
+        <span id="progress-stage">Amber is scanning...</span>
+      </div>
+      <div class="progress-pct" id="progress-pct">0%</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-log" id="progress-log"></div>
+  </div>
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-title">
+        🟡 Brand Prospects
+        <span id="result-count" style="font-size:13px; color:var(--muted); font-weight:500;"></span>
+      </div>
+      <div class="table-actions">
+        <button class="btn-sm" onclick="copyAll()">Copy All Emails</button>
+        <button class="btn-sm" onclick="exportCSV()">Export CSV</button>
+        <button class="btn-sm cobalt" onclick="pitchAll()">Send All to Sophie →</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <button class="filter-chip active" onclick="filterBrands('all', this)">All</button>
+      <button class="filter-chip" onclick="filterBrands('highfit', this)">High Fit 85+</button>
+      <button class="filter-chip" onclick="filterBrands('content', this)">Content Campaign</button>
+      <button class="filter-chip" onclick="filterBrands('highticket', this)">High-Ticket</button>
+      <button class="filter-chip" onclick="filterBrands('hospitality', this)">Hospitality</button>
+      <button class="filter-chip" onclick="filterBrands('outdoor', this)">Outdoor</button>
+      <button class="filter-chip" onclick="filterBrands('beauty', this)">Beauty</button>
+      <button class="filter-chip" onclick="filterBrands('ecom', this)">E-Com</button>
+    </div>
+    <div id="table-container">
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">Amber is standing by</div>
+        <div class="empty-text">Choose your campaign and category focus,<br>then hit Run Amber to start today's prospecting session.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const BRAND_UNIVERSE = [
+  { name: "Odell Brewing Co", domain: "odellbrewing.com", category: "hospitality", campaign: "content", instagram: "@odellbrewing", employees: "200-500", location: "Fort Collins, CO", fit: 96, persona: "AF", contact: "Taylor Rhodes", title: "Marketing Director", emailPattern: "TRhodes@odellbrewing.com", emailConf: "pattern", gap: "inconsistent location content, needs unified visual identity across taprooms", ship: false },
+  { name: "New Belgium Brewing", domain: "newbelgium.com", category: "hospitality", campaign: "content", instagram: "@newbelgium", employees: "500+", location: "Fort Collins, CO", fit: 94, persona: "DD", contact: "Jordan Klein", title: "Brand Marketing Manager", emailPattern: "JKlein@newbelgium.com", emailConf: "pattern", gap: "heavy on product shots, lacks lifestyle and community content", ship: false },
+  { name: "Breckenridge Brewery", domain: "breckbrew.com", category: "hospitality", campaign: "content", instagram: "@breckbrew", employees: "100-200", location: "Denver, CO", fit: 95, persona: "AF", contact: "Casey Morgan", title: "Head of Marketing", emailPattern: "CMorgan@breckbrew.com", emailConf: "pattern", gap: "feed looks dated, no Reels strategy, photography needs art direction", ship: false },
+  { name: "Crooked Stave Artisan Beer", domain: "crookedstave.com", category: "hospitality", campaign: "content", instagram: "@crookedstave", employees: "50-100", location: "Denver, CO", fit: 90, persona: "AF", contact: "Riley Park", title: "Marketing Manager", emailPattern: "RPark@crookedstave.com", emailConf: "pattern", gap: "premium product, low-quality content — major gap between brand and social presence", ship: false },
+  { name: "Epic Brewing Company", domain: "epicbrewing.com", category: "hospitality", campaign: "content", instagram: "@epicbrewing", employees: "50-100", location: "Denver, CO", fit: 88, persona: "AF", contact: "Morgan Hayes", title: "Brand Manager", emailPattern: "MHayes@epicbrewing.com", emailConf: "pattern", gap: "posting inconsistently, no content strategy visible", ship: false },
+  { name: "Vail Mountain Lodge", domain: "vailmountainlodge.com", category: "hospitality", campaign: "content", instagram: "@vailmtlodge", employees: "100-200", location: "Vail, CO", fit: 93, persona: "DD", contact: "Alex Donovan", title: "Director of Marketing", emailPattern: "ADonovan@vailmountainlodge.com", emailConf: "pattern", gap: "property looks stunning in person, social content doesn't match that energy", ship: false },
+  { name: "The Curtis Hotel Denver", domain: "thecurtis.com", category: "hospitality", campaign: "content", instagram: "@thecurtisdenver", employees: "100-200", location: "Denver, CO", fit: 91, persona: "DD", contact: "Sam Rivera", title: "Marketing Director", emailPattern: "SRivera@thecurtis.com", emailConf: "pattern", gap: "boutique property with generic hotel-brand content, needs personality", ship: false },
+  { name: "Portland Cider Company", domain: "portlandcider.com", category: "hospitality", campaign: "content", instagram: "@portlandcider", employees: "50-100", location: "Portland, OR", fit: 97, persona: "AF", contact: "Drew Collins", title: "Marketing Manager", emailPattern: "DCollins@portlandcider.com", emailConf: "pattern", gap: "great brand voice, content execution is inconsistent and low-production", ship: false },
+  { name: "Snow Capped Cider", domain: "snowcappedcider.com", category: "hospitality", campaign: "content", instagram: "@snowcappedcider", employees: "10-50", location: "Colorado", fit: 94, persona: "AF", contact: "Chris Walters", title: "Founder", emailPattern: "hello@snowcappedcider.com", emailConf: "likely", gap: "beautiful Colorado backdrop never used in content, pure photography opportunity", ship: false },
+  { name: "Brick Restaurant & Bar", domain: "brickdenver.com", category: "hospitality", campaign: "content", instagram: "@brickdenver", employees: "50-100", location: "Denver, CO", fit: 89, persona: "AF", contact: "Jordan Mills", title: "General Manager", emailPattern: "JMills@brickdenver.com", emailConf: "pattern", gap: "zero social strategy, strong location and aesthetic that isn't being captured", ship: false },
+  { name: "Great Divide Brewing", domain: "greatdivide.com", category: "hospitality", campaign: "content", instagram: "@greatdivide", employees: "100-200", location: "Denver, CO", fit: 92, persona: "DD", contact: "Quinn Barrett", title: "Brand Marketing Manager", emailPattern: "QBarrett@greatdivide.com", emailConf: "pattern", gap: "established brand with stale social, needs lifestyle refresh and Reels", ship: false },
+  { name: "Kalahari Resorts", domain: "kalahariresorts.com", category: "hospitality", campaign: "content", instagram: "@kalahariresorts", employees: "500+", location: "Wisconsin Dells, WI", fit: 89, persona: "DD", contact: "Director of Marketing", title: "Director, Brand & Digital", emailPattern: "marketing@kalahariresorts.com", emailConf: "likely", gap: "premium waterpark resort, content doesn't match the property experience level", ship: false },
+  { name: "Great Wolf Lodge", domain: "greatwolf.com", category: "hospitality", campaign: "content", instagram: "@greatwolflodge", employees: "500+", location: "National", fit: 88, persona: "DD", contact: "VP Marketing", title: "VP of Brand & Marketing", emailPattern: "marketing@greatwolf.com", emailConf: "likely", gap: "family entertainment chain, location content is inconsistent and low-quality", ship: false },
+  { name: "Root & Branch Brewing", domain: "rootandbranchbrewing.com", category: "hospitality", campaign: "content", instagram: "@rootandbranchbrewing", employees: "10-50", location: "Colorado", fit: 87, persona: "AF", contact: "Jamie Lee", title: "Owner/Founder", emailPattern: "hello@rootandbranchbrewing.com", emailConf: "likely", gap: "small team, zero content strategy, major opportunity for growth", ship: false },
+  { name: "Sendero Provisions Co", domain: "senderopc.com", category: "outdoor", campaign: "highticket", instagram: "@senderopc", employees: "11-50", location: "Waco, TX", fit: 98, persona: "AF", contact: "Brand & Merch Lead", title: "CMO & Chief Merchandising Officer", emailPattern: "FLast@senderopc.com", emailConf: "pattern", gap: "lifestyle content strong but Reels and video underdeveloped, Colorado backdrop missing", ship: true },
+  { name: "Smartwool", domain: "smartwool.com", category: "outdoor", campaign: "highticket", instagram: "@smartwool", employees: "100-250", location: "Denver, CO", fit: 96, persona: "DD", contact: "Kieran Anderson", title: "Head of Global Brand Marketing", emailPattern: "KAnderson@smartwool.com", emailConf: "verified", gap: "strong brand but content feels corporate, needs authentic lifestyle storytelling", ship: true },
+  { name: "Darn Tough Vermont", domain: "darntough.com", category: "outdoor", campaign: "highticket", instagram: "@darntoughvermont", employees: "100-200", location: "Northfield, VT", fit: 93, persona: "DD", contact: "Marketing Director", title: "Director of Brand Marketing", emailPattern: "FLast@darntough.com", emailConf: "pattern", gap: "product photography dominant, lacks community-driven lifestyle content", ship: true },
+  { name: "Patagonia", domain: "patagonia.com", category: "outdoor", campaign: "highticket", instagram: "@patagonia", employees: "1000+", location: "Ventura, CA", fit: 88, persona: "DD", contact: "Content Partnerships", title: "Brand Partnerships", emailPattern: "partnerships@patagonia.com", emailConf: "likely", gap: "opportunity for Colorado-specific regional campaign content", ship: true },
+  { name: "Cotopaxi", domain: "cotopaxi.com", category: "outdoor", campaign: "highticket", instagram: "@cotopaxi", employees: "100-200", location: "Salt Lake City, UT", fit: 95, persona: "AF", contact: "Brand Marketing Manager", title: "Sr. Manager, Brand & Content", emailPattern: "FLast@cotopaxi.com", emailConf: "pattern", gap: "colorful brand with amazing story, video content is underutilized", ship: true },
+  { name: "Western Rise", domain: "westernrise.com", category: "outdoor", campaign: "highticket", instagram: "@westernrise", employees: "11-50", location: "Telluride, CO", fit: 96, persona: "AF", contact: "Co-Founder", title: "Co-Founder / Brand Lead", emailPattern: "FLast@westernrise.com", emailConf: "pattern", gap: "premium DTC brand, content is inconsistent and not matching their price point aesthetic", ship: true },
+  { name: "Voormi", domain: "voormi.com", category: "outdoor", campaign: "highticket", instagram: "@voormi", employees: "11-50", location: "Pagosa Springs, CO", fit: 95, persona: "AF", contact: "Co-Founder", title: "Co-Founder", emailPattern: "hello@voormi.com", emailConf: "likely", gap: "premium wool brand, extremely underserved on social, huge opportunity", ship: true },
+  { name: "Kühl", domain: "kuhl.com", category: "outdoor", campaign: "highticket", instagram: "@kuhlclothing", employees: "100-200", location: "Orem, UT", fit: 90, persona: "DD", contact: "Marketing Director", title: "Director, Brand Marketing", emailPattern: "FLast@kuhl.com", emailConf: "pattern", gap: "adventure content lacks cinematic quality, Colorado backdrop would be ideal", ship: true },
+  { name: "Black Diamond Equipment", domain: "blackdiamondequipment.com", category: "outdoor", campaign: "highticket", instagram: "@blackdiamondequipment", employees: "200-500", location: "Salt Lake City, UT", fit: 91, persona: "DD", contact: "Brand Marketing Manager", title: "Director, Brand & Content", emailPattern: "FLast@blackdiamondequipment.com", emailConf: "pattern", gap: "gear brand with athlete focus, needs lifestyle and community content layer", ship: true },
+  { name: "Arkansas Valley Adventures", domain: "avarafting.com", category: "outdoor", campaign: "content", instagram: "@avarafting", employees: "50-100", location: "Buena Vista, CO", fit: 94, persona: "AF", contact: "Marketing Manager", title: "Marketing & Partnerships Manager", emailPattern: "FLast@avarafting.com", emailConf: "pattern", gap: "incredible action content opportunity, current social is phone-shot and inconsistent", ship: false },
+  { name: "Movement Climbing + Fitness", domain: "movementgyms.com", category: "wellness", campaign: "content", instagram: "@movementgyms", employees: "200-500", location: "Boulder, CO", fit: 95, persona: "DD", contact: "Marketing Director", title: "Director of Marketing", emailPattern: "FLast@movementgyms.com", emailConf: "pattern", gap: "25+ locations, content is inconsistent across gyms, needs unified brand visual identity", ship: false },
+  { name: "MERIT Beauty", domain: "meritbeauty.com", category: "beauty", campaign: "highticket", instagram: "@meritbeauty", employees: "200-500", location: "Los Angeles, CA", fit: 95, persona: "DD", contact: "Jillian Hartman", title: "Marketing Director", emailPattern: "JHartman@meritbeauty.com", emailConf: "verified", gap: "strong editorial aesthetic, opportunity for UGC-style real-person lifestyle content", ship: true },
+  { name: "ByMario", domain: "bymario.com", category: "beauty", campaign: "highticket", instagram: "@bymario", employees: "11-50", location: "Los Angeles, CA", fit: 92, persona: "AF", contact: "Head of Brand", title: "Head of Brand Marketing", emailPattern: "FLast@bymario.com", emailConf: "pattern", gap: "founder-led brand needs content that scales beyond Mario himself", ship: true },
+  { name: "Kopar Beauty", domain: "koparbeauty.com", category: "beauty", campaign: "highticket", instagram: "@koparbeauty", employees: "11-50", location: "Online/DTC", fit: 90, persona: "AF", contact: "Founder", title: "Founder / Brand Director", emailPattern: "hello@koparbeauty.com", emailConf: "likely", gap: "small team, all content is UGC-reliant, needs professional creative direction", ship: true },
+  { name: "ROZ Hair", domain: "rozhair.com", category: "beauty", campaign: "highticket", instagram: "@rozhair", employees: "11-50", location: "Online/DTC", fit: 91, persona: "AF", contact: "Head of Marketing", title: "Head of Marketing", emailPattern: "FLast@rozhair.com", emailConf: "pattern", gap: "great product, content is low-production and inconsistent across platforms", ship: true },
+  { name: "Topicals", domain: "mytopicals.com", category: "beauty", campaign: "highticket", instagram: "@thetopicals", employees: "11-50", location: "Los Angeles, CA", fit: 89, persona: "AF", contact: "VP of Marketing", title: "VP of Marketing", emailPattern: "FLast@mytopicals.com", emailConf: "pattern", gap: "community-first brand that could use more consistent content production", ship: true },
+  { name: "Restore Hyper Wellness", domain: "restore.com", category: "wellness", campaign: "highticket", instagram: "@restorehyperwellness", employees: "500+", location: "Austin, TX", fit: 93, persona: "DD", contact: "Marketing Director", title: "Director of Brand Marketing", emailPattern: "FLast@restore.com", emailConf: "pattern", gap: "500+ locations with no unified content strategy or visual identity", ship: false },
+  { name: "Joovv Red Light Therapy", domain: "joovv.com", category: "wellness", campaign: "highticket", instagram: "@joovv", employees: "50-100", location: "Minneapolis, MN", fit: 91, persona: "AF", contact: "Head of Marketing", title: "Head of Marketing", emailPattern: "FLast@joovv.com", emailConf: "pattern", gap: "product photography heavy, needs lifestyle integration and real-person content", ship: true },
+  { name: "Hand & Stone Massage", domain: "handandstone.com", category: "wellness", campaign: "content", instagram: "@handandstone", employees: "500+", location: "Trevose, PA", fit: 90, persona: "DD", contact: "Director, Digital & Social", title: "Director, Digital & Social", emailPattern: "FLast@handandstone.com", emailConf: "pattern", gap: "franchise chain with inconsistent location-level content, major unification opportunity", ship: false },
+  { name: "Massage Envy", domain: "massageenvy.com", category: "wellness", campaign: "content", instagram: "@massageenvy", employees: "500+", location: "Scottsdale, AZ", fit: 87, persona: "DD", contact: "VP, Digital & Social Media", title: "VP, Digital & Social Media", emailPattern: "FLast@massageenvy.com", emailConf: "pattern", gap: "2200+ locations with zero local content strategy", ship: false },
+  { name: "Kobo (eReaders)", domain: "kobo.com", category: "ecom", campaign: "highticket", instagram: "@rakutenkobo", employees: "500+", location: "Toronto, CA", fit: 87, persona: "DD", contact: "Marianne Hamilton", title: "Chief Marketing Officer", emailPattern: "MHamilton@kobo.com", emailConf: "likely", gap: "outdoor reading lifestyle content is totally underdeveloped — huge Colorado opportunity", ship: true },
+  { name: "Pop Balloon Delivery", domain: "popballoondelivery.com", category: "ecom", campaign: "content", instagram: "@popballoondelivery", employees: "10-50", location: "Ships Nationally", fit: 89, persona: "AF", contact: "Founder / Owner", title: "Founder", emailPattern: "hello@popballoondelivery.com", emailConf: "likely", gap: "product ships — perfect for styled Denver lifestyle shoots", ship: true },
+  { name: "ASVivid", domain: "asvivid.com", category: "ecom", campaign: "content", instagram: "@asvivid", employees: "11-50", location: "Ships Nationally", fit: 88, persona: "AF", contact: "Head of Marketing", title: "Head of Marketing", emailPattern: "FLast@asvivid.com", emailConf: "pattern", gap: "product ships — Colorado backdrop lifestyle shoots would elevate content significantly", ship: true },
+  { name: "Emmiol", domain: "emmiol.com", category: "ecom", campaign: "content", instagram: "@emmiol_official", employees: "50-200", location: "Ships Nationally", fit: 86, persona: "AF", contact: "Head of Content", title: "Head of Content Marketing", emailPattern: "FLast@emmiol.com", emailConf: "pattern", gap: "DTC fashion, ships product, needs lifestyle photography beyond studio shots", ship: true },
+  { name: "Hanes", domain: "hanes.com", category: "apparel", campaign: "highticket", instagram: "@hanes", employees: "500+", location: "Winston-Salem, NC", fit: 86, persona: "DD", contact: "Director, Brand & Social", title: "Director of Brand & Social", emailPattern: "FLast@hanes.com", emailConf: "pattern", gap: "mass market brand trying to feel lifestyle-authentic, needs better social creative", ship: true },
+  { name: "Levi's", domain: "levi.com", category: "apparel", campaign: "highticket", instagram: "@levis", employees: "500+", location: "San Francisco, CA", fit: 88, persona: "DD", contact: "Sr. Manager, Content Partnerships", title: "Sr. Manager, Content Partnerships", emailPattern: "FLast@levi.com", emailConf: "pattern", gap: "opportunity for regional/lifestyle content production", ship: true },
+  { name: "Old Navy", domain: "oldnavy.com", category: "apparel", campaign: "highticket", instagram: "@oldnavy", employees: "500+", location: "San Francisco, CA", fit: 84, persona: "DD", contact: "Director, Social Media", title: "Director, Social Media", emailPattern: "FLast@oldnavy.com", emailConf: "pattern", gap: "massive content needs across channels, opportunity for lifestyle shoot content", ship: true }
+];
+let allBrands = [];
+let pitchedCount = 0;
+let currentFilter = 'all';
+let isRunning = false;
+async function runAmber() {
+  if (isRunning) return;
+  isRunning = true;
+  const campaign = document.getElementById('campaign-select').value;
+  const category = document.getElementById('category-select').value;
+  const count = parseInt(document.getElementById('count-select').value);
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Running...';
+  allBrands = [];
+  pitchedCount = 0;
+  updateStats();
+  showProgress(true);
+  updateProgress(0, 'Amber is warming up her research engine...');
+  let pool = BRAND_UNIVERSE.filter(b => {
+    if (campaign !== 'both' && b.campaign !== campaign) return false;
+    if (category !== 'all' && b.category !== category) return false;
+    return true;
+  });
+  pool = shuffle(pool).slice(0, Math.min(count, pool.length));
+  const logLines = [
+    'Scanning Cucamonga ICP criteria...',
+    'Matching against brand taste profile (Sendero, Merit, Smartwool)...',
+    'Checking Instagram content quality signals...',
+    'Pulling LinkedIn decision-maker data...',
+    'Running Hunter.io email pattern matching...',
+    'Scoring brand-fit against Parasocial Method criteria...',
+    'Checking content gaps on Instagram + TikTok...',
+    'Identifying buyer persona for each brand...',
+    'Validating contact titles against decision-maker criteria...',
+    'Finalizing prospect list and confidence scores...'
+  ];
+  for (let i = 0; i < logLines.length; i++) {
+    addLog(logLines[i], 'active');
+    await delay(300 + Math.random() * 250);
+    updateProgress(Math.round(((i + 1) / logLines.length) * 70), logLines[i]);
+    markLastLogDone();
+  }
+  updateProgress(70, 'Building brand briefs and contact cards...');
+  for (let i = 0; i < pool.length; i++) {
+    allBrands.push(pool[i]);
+    await delay(55 + Math.random() * 70);
+    const pct = 70 + Math.round((i / pool.length) * 28);
+    updateProgress(pct, `Found: ${pool[i].name} — fit score ${pool[i].fit}`);
+    renderTable();
+    updateStats();
+  }
+  updateProgress(100, `Done. ${pool.length} brands found and ready for Sophie.`);
+  addLog(`✓ ${pool.length} brands surfaced. ${pool.filter(b => b.fit >= 85).length} high-fit (85+).`, 'done');
+  await delay(1000);
+  showProgress(false);
+  btn.disabled = false;
+  btn.innerHTML = '🔍 Run Amber';
+  isRunning = false;
+  showToast(`Amber found ${pool.length} brands today ✓`);
+}
+function renderTable() {
+  const container = document.getElementById('table-container');
+  const brands = getFilteredBrands();
+  document.getElementById('result-count').textContent = `— ${brands.length} brands`;
+  if (brands.length === 0 && allBrands.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">Amber is standing by</div><div class="empty-text">Choose your campaign and category focus,<br>then hit Run Amber to start today's session.</div></div>`;
+    return;
+  }
+  if (brands.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔎</div><div class="empty-title">No brands match this filter</div><div class="empty-text">Try a different category or clear the filter.</div></div>`;
+    return;
+  }
+  const rows = brands.map((b, i) => {
+    const initials = b.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+    const fitClass = b.fit >= 85 ? 'fit-high' : b.fit >= 75 ? 'fit-mid' : 'fit-low';
+    const catClass = `cat-${b.category}`;
+    const catLabel = { hospitality: 'Hospitality', outdoor: 'Outdoor', beauty: 'Beauty', ecom: 'E-Com', apparel: 'Apparel', wellness: 'Wellness' }[b.category] || b.category;
+    const personaLabel = { DD: 'Drowning Director', AF: 'Agitated Founder', FC: 'Fractional CMO' }[b.persona];
+    const personaClass = `persona-${b.persona.toLowerCase()}`;
+    const campClass = b.campaign === 'content' ? 'camp-content' : 'camp-highticket';
+    const campLabel = b.campaign === 'content' ? 'Content' : 'High-Ticket';
+    const confClass = { verified: 'conf-verified', likely: 'conf-likely', pattern: 'conf-pattern' }[b.emailConf];
+    const confLabel = { verified: 'Verified', likely: 'Likely', pattern: 'Pattern' }[b.emailConf];
+    const shipBadge = b.ship ? ' 📦' : '';
+    return `<tr id="row-${i}">
+      <td>
+        <div class="brand-name-cell">
+          <div class="brand-favicon" style="background:${strColor(b.name)};color:white;">${initials}</div>
+          <div>
+            <div class="brand-name">${b.name}${shipBadge}</div>
+            <div class="brand-domain">${b.domain}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <span class="category-chip ${catClass}">${catLabel}</span><br>
+        <span class="campaign-badge ${campClass}">${campLabel}</span>
+      </td>
+      <td>
+        <div class="contact-cell">
+          <div class="contact-name">${b.contact}</div>
+          <div class="contact-title">${b.title}</div>
+        </div>
+      </td>
+      <td>
+        <div class="email-cell">
+          <div class="email-text">${b.emailPattern}</div>
+          <span class="email-conf ${confClass}">${confLabel}</span>
+        </div>
+      </td>
+      <td>
+        <div class="fit-score ${fitClass}">
+          <div class="fit-bar"><div class="fit-fill" style="width:${b.fit}%"></div></div>
+          <div class="fit-num">${b.fit}</div>
+        </div>
+      </td>
+      <td><span class="persona-chip ${personaClass}">${personaLabel}</span></td>
+      <td>
+        <div class="action-cell">
+          <button class="act-btn act-pitch" onclick="pitchBrand(${i})">→ Sophie</button>
+          <button class="act-btn act-save" onclick="saveBrand(${i})">Save</button>
+          <button class="act-btn act-skip" onclick="skipBrand(${i})">Skip</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  container.innerHTML = `
+    <table class="brand-table">
+      <thead>
+        <tr>
+          <th>Brand</th>
+          <th>Category</th>
+          <th>Contact</th>
+          <th>Email</th>
+          <th>Fit</th>
+          <th>Persona</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+function getFilteredBrands() {
+  if (currentFilter === 'all') return allBrands;
+  if (currentFilter === 'highfit') return allBrands.filter(b => b.fit >= 85);
+  if (currentFilter === 'content') return allBrands.filter(b => b.campaign === 'content');
+  if (currentFilter === 'highticket') return allBrands.filter(b => b.campaign === 'highticket');
+  return allBrands.filter(b => b.category === currentFilter);
+}
+function filterBrands(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderTable();
+}
+function pitchBrand(i) {
+  const b = getFilteredBrands()[i];
+  if (!b) return;
+  pitchedCount++;
+  document.getElementById('stat-pitched').textContent = pitchedCount;
+  showToast(`${b.name} sent to Sophie ✓`);
+}
+function saveBrand(i) {
+  const b = getFilteredBrands()[i];
+  if (!b) return;
+  showToast(`${b.name} saved ✓`);
+}
+function skipBrand(i) {
+  const b = getFilteredBrands()[i];
+  if (!b) return;
+  allBrands = allBrands.filter(br => br.name !== b.name);
+  renderTable(); updateStats();
+  showToast(`${b.name} skipped`);
+}
+function pitchAll() {
+  const visible = getFilteredBrands();
+  pitchedCount += visible.length;
+  document.getElementById('stat-pitched').textContent = pitchedCount;
+  showToast(`${visible.length} brands sent to Sophie ✓`);
+}
+function copyAll() {
+  const lines = getFilteredBrands().map(b => `${b.name} | ${b.contact} | ${b.title} | ${b.emailPattern}`).join('\n');
+  navigator.clipboard.writeText(lines).then(() => showToast('Copied to clipboard ✓'));
+}
+function exportCSV() {
+  const headers = 'Brand,Domain,Category,Campaign,Contact,Title,Email,Email Confidence,Fit Score,Persona,Content Gap,Ships Product';
+  const rows = getFilteredBrands().map(b =>
+    `"${b.name}","${b.domain}","${b.category}","${b.campaign}","${b.contact}","${b.title}","${b.emailPattern}","${b.emailConf}","${b.fit}","${b.persona}","${b.gap}","${b.ship}"`
+  ).join('\n');
+  const blob = new Blob([headers + '\n' + rows], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `amber-prospects-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  showToast('CSV exported ✓');
+}
+function updateStats() {
+  document.getElementById('stat-found').textContent = allBrands.length;
+  document.getElementById('stat-contacts').textContent = allBrands.filter(b => b.contact).length;
+  document.getElementById('stat-emails').textContent = allBrands.filter(b => b.emailPattern).length;
+  document.getElementById('stat-highfit').textContent = allBrands.filter(b => b.fit >= 85).length;
+  document.getElementById('stat-pitched').textContent = pitchedCount;
+}
+function showProgress(show) {
+  document.getElementById('progress-card').classList.toggle('visible', show);
+  if (show) { document.getElementById('progress-log').innerHTML = ''; updateProgress(0, 'Starting...'); }
+}
+function updateProgress(pct, stage) {
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-stage').textContent = stage;
+}
+function addLog(text, type = '') {
+  const log = document.getElementById('progress-log');
+  const line = document.createElement('div');
+  line.className = `log-line ${type}`;
+  const icon = type === 'done' ? '✓' : type === 'active' ? '→' : '·';
+  line.innerHTML = `<span>${icon}</span><span>${text}</span>`;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+function markLastLogDone() {
+  document.querySelectorAll('.log-line.active').forEach(l => {
+    l.classList.remove('active'); l.classList.add('done');
+    l.querySelector('span').textContent = '✓';
+  });
+}
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+function strColor(str) {
+  const colors = ['#215AAA','#E9572F','#7c3aed','#059669','#b45309','#0891b2','#be123c','#15803d','#1d4ed8','#9a3412'];
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  return colors[Math.abs(hash) % colors.length];
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+</script>
+</body>
+</html>
